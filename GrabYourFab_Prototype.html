@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grab your Fab — Interactive Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#b5284a;
+  --rose2:#d4526e;
+  --roselt:#fdf0f3;
+  --rosedk:#8a1a35;
+  --ink:#1a1a1a;
+  --mid:#666;
+  --light:#aaa;
+  --xlt:#f0f0f0;
+  --bg:#f7f0f2;
+  --card:#fff;
+  --green:#1a7a50;
+  --phone-w:375px;
+  --phone-h:760px;
+}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(181,40,74,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 80%, rgba(181,40,74,0.08) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* ─── DESKTOP WRAPPER ─── */
+.wrapper{
+  display:flex;
+  gap:60px;
+  align-items:center;
+  max-width:900px;
+  width:100%;
+  position:relative;
+}
+.info-panel{
+  flex:1;
+  max-width:300px;
+}
+.info-panel h1{
+  font-family:'DM Serif Display',serif;
+  font-size:42px;
+  color:var(--ink);
+  line-height:1.1;
+  margin-bottom:12px;
+}
+.info-panel h1 em{
+  font-style:italic;
+  color:var(--rose);
+}
+.info-panel p{
+  font-size:14px;
+  color:var(--mid);
+  line-height:1.7;
+  margin-bottom:24px;
+}
+.info-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid rgba(181,40,74,0.2);
+  border-radius:20px;padding:6px 14px;
+  font-size:12px;font-weight:600;color:var(--rose);
+  margin-bottom:8px;
+}
+.info-badge span{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--rose);display:inline-block;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.screen-nav{
+  margin-top:28px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.screen-nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:10px;
+  cursor:pointer;transition:all .2s;
+  border:1px solid transparent;
+  font-size:13px;color:var(--mid);font-weight:500;
+}
+.screen-nav-item:hover{background:#fff;border-color:var(--xlt)}
+.screen-nav-item.active{background:#fff;border-color:rgba(181,40,74,0.25);color:var(--rose)}
+.screen-nav-item .nav-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--xlt);flex-shrink:0;transition:background .2s;
+}
+.screen-nav-item.active .nav-dot{background:var(--rose)}
+.screen-nav-item .nav-label{flex:1}
+.screen-nav-item .nav-icon{font-size:16px}
+
+/* ─── PHONE SHELL ─── */
+.phone-wrap{
+  position:relative;
+  flex-shrink:0;
+}
+.phone-shell{
+  width:var(--phone-w);
+  height:var(--phone-h);
+  background:#111;
+  border-radius:46px;
+  padding:12px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.1),
+    0 40px 80px rgba(0,0,0,0.35),
+    0 20px 40px rgba(181,40,74,0.15),
+    inset 0 0 0 1px rgba(255,255,255,0.05);
+  position:relative;
+}
+.phone-inner{
+  width:100%;height:100%;
+  background:#fff;
+  border-radius:36px;
+  overflow:hidden;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+.phone-notch{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:100px;height:28px;
+  background:#111;border-radius:0 0 16px 16px;
+  z-index:100;
+}
+/* Side buttons */
+.phone-shell::before{
+  content:'';
+  position:absolute;
+  left:-3px;top:100px;
+  width:3px;height:32px;
+  background:#222;border-radius:3px 0 0 3px;
+  box-shadow:0 40px 0 #222, 0 70px 0 #222;
+}
+.phone-shell::after{
+  content:'';
+  position:absolute;
+  right:-3px;top:130px;
+  width:3px;height:60px;
+  background:#222;border-radius:0 3px 3px 0;
+}
+
+/* ─── SCREENS ─── */
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:#fff;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+  transform:translateX(20px);
+  font-family:'DM Sans',sans-serif;
+}
+.screen.active{
+  opacity:1;pointer-events:all;transform:translateX(0);
+}
+.screen.slide-back{
+  transform:translateX(-20px);
+}
+
+/* Status bar */
+.status-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 20px 4px;
+  font-size:11px;font-weight:700;color:var(--ink);
+  background:inherit;
+  padding-top:20px;
+}
+
+/* Top nav */
+.top-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 16px 12px;
+  border-bottom:1px solid var(--xlt);
+}
+.top-nav-title{
+  font-size:15px;font-weight:700;color:var(--ink);
+}
+.top-nav-back{
+  background:none;border:none;cursor:pointer;
+  font-size:20px;color:var(--mid);
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;transition:background .15s;
+}
+.top-nav-back:hover{background:var(--xlt)}
+.top-nav-icons{display:flex;gap:4px}
+.top-icon{
+  background:none;border:none;cursor:pointer;
+  width:32px;height:32px;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;transition:background .15s;
+}
+.top-icon:hover{background:var(--xlt)}
+
+/* Bottom nav */
+.bottom-nav{
+  display:flex;
+  border-top:1px solid var(--xlt);
+  padding:8px 0 16px;
+  background:#fff;
+  flex-shrink:0;
+}
+.bn-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;cursor:pointer;
+  font-size:9px;font-weight:600;color:var(--light);
+  letter-spacing:.5px;text-transform:uppercase;
+  transition:color .15s;
+}
+.bn-btn.active{color:var(--rose)}
+.bn-icon{font-size:20px;line-height:1}
+
+/* ─── SPLASH ─── */
+#s0{
+  background:linear-gradient(150deg, #2a0515 0%, #7a1535 40%, #c8304e 80%, #e05070 100%);
+}
+.splash-content{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 32px;
+  gap:0;
+}
+.splash-logo-wrap{
+  display:flex;flex-direction:column;align-items:center;margin-bottom:40px;
+}
+.splash-icon{
+  width:90px;height:90px;
+  background:rgba(255,255,255,0.15);
+  border-radius:24px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:44px;margin-bottom:16px;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.2);
+}
+.splash-name{
+  font-family:'DM Serif Display',serif;
+  font-size:32px;color:#fff;letter-spacing:-.5px;
+}
+.splash-tag{
+  font-size:13px;color:rgba(255,255,255,0.55);
+  font-style:italic;margin-top:4px;
+  font-family:'DM Serif Display',serif;
+}
+.splash-tagline{
+  font-size:14px;color:rgba(255,255,255,0.7);
+  text-align:center;line-height:1.6;margin-bottom:48px;
+  max-width:260px;
+}
+.splash-btn{
+  width:100%;max-width:280px;
+  background:#fff;color:var(--rose);
+  border:none;border-radius:14px;padding:16px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  transition:all .2s;margin-bottom:16px;
+  font-family:'DM Sans',sans-serif;
+  letter-spacing:.3px;
+}
+.splash-btn:hover{background:var(--roselt);transform:translateY(-1px)}
+.splash-btn.outline{
+  background:rgba(255,255,255,0.12);color:#fff;
+  border:1px solid rgba(255,255,255,0.3);
+}
+.splash-btn.outline:hover{background:rgba(255,255,255,0.2)}
+
+/* ─── HOME ─── */
+.scroll-content{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.greeting{padding:16px 20px 8px}
+.greeting-hi{font-family:'DM Serif Display',serif;font-size:24px;color:var(--ink)}
+.greeting-sub{font-size:13px;color:var(--mid);margin-top:2px}
+.tabs-row{
+  display:flex;gap:8px;padding:8px 20px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.tabs-row::-webkit-scrollbar{display:none}
+.tab-chip{
+  white-space:nowrap;padding:7px 14px;
+  border-radius:20px;border:1.5px solid var(--xlt);
+  font-size:12px;font-weight:600;color:var(--mid);
+  cursor:pointer;transition:all .15s;background:#fff;
+}
+.tab-chip.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+.ai-banner{
+  margin:8px 20px 0;
+  background:linear-gradient(130deg,var(--rose) 0%,#e0506a 100%);
+  border-radius:18px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px;
+  position:relative;overflow:hidden;
+}
+.ai-banner::before{
+  content:'✨';
+  position:absolute;right:16px;top:12px;
+  font-size:32px;opacity:.25;
+}
+.ai-banner-label{
+  font-size:10px;font-weight:700;color:rgba(255,255,255,0.6);
+  letter-spacing:2px;text-transform:uppercase;
+}
+.ai-banner h3{
+  font-family:'DM Serif Display',serif;
+  font-size:20px;color:#fff;line-height:1.2;
+}
+.ai-banner p{font-size:12px;color:rgba(255,255,255,0.75);line-height:1.5}
+.ai-banner-btn{
+  align-self:flex-start;
+  background:#fff;color:var(--rose);
+  border:none;border-radius:10px;padding:9px 18px;
+  font-size:12px;font-weight:700;cursor:pointer;
+  transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.ai-banner-btn:hover{transform:scale(1.02)}
+
+.section-hd{
+  font-size:10px;font-weight:700;color:var(--light);
+  letter-spacing:2px;text-transform:uppercase;
+  padding:20px 20px 10px;
+}
+.cards-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:12px;padding:0 20px;
+}
+.card-item{
+  background:#fff;border-radius:14px;
+  overflow:hidden;cursor:pointer;
+  border:1px solid var(--xlt);
+  transition:all .2s;
+}
+.card-item:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.card-img{
+  height:90px;display:flex;align-items:center;justify-content:center;
+  font-size:36px;
+}
+.card-body{padding:10px 12px 12px}
+.card-title{font-size:12px;font-weight:700;color:var(--ink)}
+.card-sub{font-size:11px;color:var(--light);margin-top:2px}
+
+/* ─── CHAT ─── */
+#s2{background:#fafafa}
+.chat-header{
+  background:#fff;
+  padding:10px 16px 14px;
+  border-bottom:1px solid var(--xlt);
+}
+.chat-ai-badge{
+  display:flex;align-items:center;gap:10px;
+}
+.ai-avatar{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,var(--rose),var(--rose2));
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0;
+}
+.ai-name{font-size:14px;font-weight:700;color:var(--ink)}
+.ai-status{
+  font-size:11px;color:var(--green);
+  display:flex;align-items:center;gap:4px;margin-top:1px;
+}
+.ai-status::before{
+  content:'';width:6px;height:6px;
+  border-radius:50%;background:var(--green);
+}
+
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:16px 16px 8px;
+  display:flex;flex-direction:column;gap:10px;
+  -webkit-overflow-scrolling:touch;
+}
+.msg{
+  max-width:82%;padding:10px 14px;
+  border-radius:18px;font-size:13px;line-height:1.55;
+  animation:msgIn .2s ease;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{
+  background:#fff;color:var(--ink);
+  border:1px solid var(--xlt);
+  border-radius:4px 18px 18px 18px;
+  align-self:flex-start;
+}
+.msg.user{
+  background:var(--rose);color:#fff;
+  border-radius:18px 18px 4px 18px;
+  align-self:flex-end;
+}
+.msg.typing{
+  background:#fff;border:1px solid var(--xlt);
+  border-radius:4px 18px 18px 18px;
+  align-self:flex-start;padding:12px 16px;
+}
+.typing-dots{display:flex;gap:4px;align-items:center}
+.typing-dots span{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--light);animation:dot 1.2s infinite;
+}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+.product-cards-msg{
+  background:#fff;border:1px solid var(--xlt);
+  border-radius:4px 18px 18px 18px;
+  align-self:flex-start;max-width:90%;
+  overflow:hidden;
+  animation:msgIn .2s ease;
+}
+.product-cards-msg .msg-hd{
+  padding:10px 14px 6px;
+  font-size:13px;font-weight:700;color:var(--ink);
+}
+.prod-rec{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;cursor:pointer;
+  transition:background .15s;
+  border-top:1px solid var(--xlt);
+}
+.prod-rec:hover{background:var(--roselt)}
+.prod-rec-img{
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.prod-rec-name{font-size:12px;font-weight:700;color:var(--ink)}
+.prod-rec-meta{font-size:11px;color:var(--light);margin-top:1px}
+.prod-rec-arrow{
+  margin-left:auto;color:var(--rose);font-weight:700;font-size:14px;
+}
+
+.quick-chips{
+  display:flex;gap:8px;padding:8px 16px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;
+}
+.quick-chips::-webkit-scrollbar{display:none}
+.quick-chip{
+  white-space:nowrap;padding:8px 14px;
+  border-radius:20px;border:1.5px solid rgba(181,40,74,0.3);
+  font-size:12px;font-weight:600;color:var(--rose);
+  cursor:pointer;background:#fff;transition:all .15s;
+  flex-shrink:0;
+}
+.quick-chip:hover{background:var(--roselt)}
+
+.chat-input-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px 20px;background:#fff;
+  border-top:1px solid var(--xlt);flex-shrink:0;
+}
+.chat-input{
+  flex:1;padding:11px 16px;
+  border:1.5px solid var(--xlt);border-radius:24px;
+  font-size:13px;color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  transition:border-color .15s;outline:none;background:#fff;
+}
+.chat-input:focus{border-color:var(--rose2)}
+.chat-send{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--rose);color:#fff;border:none;cursor:pointer;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;
+}
+.chat-send:hover{background:var(--rosedk);transform:scale(1.05)}
+
+/* ─── BROWSE ─── */
+.filter-row{
+  display:flex;gap:8px;padding:10px 16px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0;
+}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{
+  white-space:nowrap;padding:7px 14px;
+  border-radius:20px;border:1.5px solid var(--xlt);
+  font-size:12px;font-weight:600;color:var(--mid);
+  cursor:pointer;background:#fff;transition:all .15s;
+}
+.filter-chip.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+.prod-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  padding:8px 16px 16px;
+}
+.prod-card{
+  background:#fff;border-radius:14px;border:1px solid var(--xlt);
+  overflow:hidden;cursor:pointer;transition:all .2s;
+}
+.prod-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.prod-card-img{
+  height:110px;display:flex;align-items:center;justify-content:center;
+  font-size:40px;position:relative;
+}
+.prod-card-fav{
+  position:absolute;top:8px;right:8px;
+  background:#fff;border-radius:50%;width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  transition:transform .15s;
+}
+.prod-card-fav:hover{transform:scale(1.15)}
+.prod-card-body{padding:10px 12px 12px}
+.prod-card-brand{
+  font-size:9px;font-weight:700;color:var(--light);
+  letter-spacing:1.5px;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.prod-card-name{font-size:12px;font-weight:700;color:var(--ink);margin-top:3px}
+.prod-card-price{font-size:13px;font-weight:700;color:var(--rose);margin-top:4px}
+.prod-card-size{font-size:11px;color:var(--light);margin-top:1px}
+
+/* ─── PRODUCT DETAIL ─── */
+.pd-img{
+  height:220px;display:flex;align-items:center;justify-content:center;
+  font-size:80px;flex-shrink:0;
+  background:linear-gradient(135deg,#fce8ec,#fff0f3);
+  position:relative;
+}
+.pd-fav{
+  position:absolute;bottom:16px;right:16px;
+  background:#fff;border-radius:50%;width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  transition:transform .15s;
+}
+.pd-fav:hover{transform:scale(1.1)}
+.pd-body{padding:20px;overflow-y:auto;flex:1}
+.pd-brand{
+  font-size:10px;font-weight:700;color:var(--light);
+  letter-spacing:2px;text-transform:uppercase;
+}
+.pd-name{
+  font-family:'DM Serif Display',serif;
+  font-size:22px;color:var(--ink);margin-top:4px;line-height:1.2;
+}
+.pd-price-row{
+  display:flex;align-items:baseline;gap:10px;margin-top:10px;
+}
+.pd-price{font-size:22px;font-weight:700;color:var(--rose)}
+.pd-original{font-size:14px;color:var(--light);text-decoration:line-through}
+.pd-badge{
+  background:#e8f5e9;color:var(--green);
+  font-size:11px;font-weight:700;padding:3px 8px;
+  border-radius:6px;
+}
+
+.pd-sizes{margin-top:16px}
+.pd-sizes-label{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center}
+.size-guide{font-size:11px;font-weight:600;color:var(--rose);cursor:pointer}
+.sizes-row{display:flex;gap:8px;flex-wrap:wrap}
+.size-btn{
+  padding:8px 14px;border-radius:10px;
+  border:2px solid var(--xlt);background:#fff;
+  font-size:13px;font-weight:700;color:var(--mid);
+  cursor:pointer;transition:all .15s;
+}
+.size-btn:hover{border-color:var(--rose2);color:var(--rose)}
+.size-btn.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+.size-btn.unavail{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+
+.pd-ai-note{
+  margin-top:16px;
+  background:var(--roselt);border-radius:12px;
+  padding:12px 14px;
+  display:flex;gap:10px;align-items:flex-start;
+  border-left:3px solid var(--rose);
+}
+.pd-ai-note-icon{font-size:18px;flex-shrink:0}
+.pd-ai-note-text{font-size:12px;color:var(--ink);line-height:1.5}
+.pd-ai-note-text strong{color:var(--rose)}
+
+.add-cart-btn{
+  margin:16px 20px 4px;
+  background:var(--rose);color:#fff;
+  border:none;border-radius:14px;padding:16px;
+  font-size:15px;font-weight:700;cursor:pointer;width:calc(100% - 40px);
+  transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.add-cart-btn:hover{background:var(--rosedk);transform:translateY(-1px)}
+
+/* ─── CHECKOUT ─── */
+.cart-item{
+  display:flex;gap:14px;align-items:center;
+  padding:14px 20px;border-bottom:1px solid var(--xlt);
+}
+.cart-item-img{
+  width:60px;height:60px;border-radius:12px;
+  background:linear-gradient(135deg,#fce8ec,#fff0f3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;
+}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:13px;font-weight:700;color:var(--ink)}
+.cart-item-meta{font-size:12px;color:var(--mid);margin-top:2px}
+.cart-item-price{font-size:14px;font-weight:700;color:var(--rose)}
+
+.cart-summary{padding:16px 20px}
+.summary-row{
+  display:flex;justify-content:space-between;
+  font-size:13px;color:var(--mid);margin-bottom:10px;
+}
+.summary-row.total{
+  font-size:15px;font-weight:700;color:var(--ink);
+  padding-top:12px;border-top:2px solid var(--xlt);
+}
+.checkout-btn{
+  margin:0 20px 20px;
+  background:var(--rose);color:#fff;
+  border:none;border-radius:14px;padding:16px;
+  font-size:15px;font-weight:700;cursor:pointer;width:calc(100% - 40px);
+  transition:all .2s;font-family:'DM Sans',sans-serif;
+}
+.checkout-btn:hover{background:var(--rosedk)}
+
+/* ─── CONFIRMATION ─── */
+#s5{
+  background:linear-gradient(150deg,#fdf0f3 0%,#fff 60%);
+}
+.confirm-content{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 32px;text-align:center;
+}
+.confirm-emoji{font-size:72px;margin-bottom:20px;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.confirm-title{
+  font-family:'DM Serif Display',serif;
+  font-size:28px;color:var(--ink);line-height:1.2;margin-bottom:10px;
+}
+.confirm-title em{color:var(--rose);font-style:italic}
+.confirm-sub{font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:32px}
+.confirm-order{
+  background:#fff;border-radius:16px;border:1px solid var(--xlt);
+  padding:16px 20px;width:100%;text-align:left;margin-bottom:24px;
+}
+.confirm-order-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;color:var(--mid);padding:6px 0;
+  border-bottom:1px solid var(--xlt);
+}
+.confirm-order-row:last-child{border-bottom:none;font-weight:700;color:var(--ink)}
+.confirm-home-btn{
+  width:100%;background:var(--rose);color:#fff;
+  border:none;border-radius:14px;padding:16px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:all .2s;
+}
+.confirm-home-btn:hover{background:var(--rosedk)}
+
+/* ─── SCROLLBAR ─── */
+.chat-msgs::-webkit-scrollbar,
+.scroll-content::-webkit-scrollbar,
+.pd-body::-webkit-scrollbar{width:3px}
+.chat-msgs::-webkit-scrollbar-track,
+.scroll-content::-webkit-scrollbar-track,
+.pd-body::-webkit-scrollbar-track{background:transparent}
+.chat-msgs::-webkit-scrollbar-thumb,
+.scroll-content::-webkit-scrollbar-thumb,
+.pd-body::-webkit-scrollbar-thumb{background:var(--xlt);border-radius:2px}
+
+@media(max-width:700px){
+  .wrapper{flex-direction:column;gap:32px}
+  .info-panel{max-width:100%;text-align:center}
+  .screen-nav{display:none}
+  .phone-shell{width:340px;height:680px}
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- LEFT PANEL -->
+  <div class="info-panel">
+    <div class="info-badge"><span></span> Live AI Prototype</div>
+    <h1>Grab your <em>Fab.</em></h1>
+    <p>An AI-powered fashion app for size inclusivity & body positivity. The AI Stylist is powered by real Claude AI — try asking it anything!</p>
+
+    <div class="screen-nav" id="screenNav">
+      <div class="screen-nav-item active" onclick="goScreen('s0')" data-screen="s0">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">Splash / Welcome</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="screen-nav-item" onclick="goScreen('s1')" data-screen="s1">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home Feed</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="screen-nav-item" onclick="goScreen('s2')" data-screen="s2">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-label">AI Stylist Chat</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="screen-nav-item" onclick="goScreen('s3')" data-screen="s3">
+        <span class="nav-icon">👗</span>
+        <span class="nav-label">Browse Products</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="screen-nav-item" onclick="goScreen('s4')" data-screen="s4">
+        <span class="nav-icon">🛒</span>
+        <span class="nav-label">Cart & Checkout</span>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="screen-nav-item" onclick="goScreen('s5')" data-screen="s5">
+        <span class="nav-icon">🎉</span>
+        <span class="nav-label">Order Confirmed</span>
+        <div class="nav-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-wrap">
+    <div class="phone-shell">
+      <div class="phone-notch"></div>
+      <div class="phone-inner">
+
+        <!-- S0: SPLASH -->
+        <div class="screen active" id="s0" style="background:linear-gradient(150deg,#2a0515 0%,#7a1535 40%,#c8304e 80%,#e05070 100%)">
+          <div class="status-bar" style="color:rgba(255,255,255,0.7)">
+            <span>9:41</span><span>📶 🔋</span>
+          </div>
+          <div class="splash-content">
+            <div class="splash-logo-wrap">
+              <div class="splash-icon">👗</div>
+              <div class="splash-name">Grab your Fab</div>
+              <div class="splash-tag">Fabulously you!</div>
+            </div>
+            <p class="splash-tagline">Fashion that fits every body, every shape, every size — powered by AI.</p>
+            <button class="splash-btn" onclick="goScreen('s1')">Get Started →</button>
+            <button class="splash-btn outline" onclick="goScreen('s1')">Sign In</button>
+          </div>
+        </div>
+
+        <!-- S1: HOME -->
+        <div class="screen" id="s1">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="top-nav">
+            <div class="top-nav-title">🌸 Grab your Fab</div>
+            <div class="top-nav-icons">
+              <button class="top-icon">🔔</button>
+              <button class="top-icon" onclick="goScreen('s4')">🛒</button>
+            </div>
+          </div>
+          <div class="scroll-content">
+            <div class="greeting">
+              <div class="greeting-hi">Hi Puja! 👋</div>
+              <div class="greeting-sub">What are we fabbing today?</div>
+            </div>
+            <div class="tabs-row">
+              <div class="tab-chip active" onclick="setTab(this)">Trending</div>
+              <div class="tab-chip" onclick="setTab(this)">For You</div>
+              <div class="tab-chip" onclick="setTab(this)">New In</div>
+              <div class="tab-chip" onclick="setTab(this)">Sale</div>
+              <div class="tab-chip" onclick="setTab(this)">Brands</div>
+            </div>
+            <div class="ai-banner" onclick="goScreen('s2')" style="cursor:pointer">
+              <div class="ai-banner-label">AI Stylist</div>
+              <h3>Find your perfect fit</h3>
+              <p>Tell me the occasion and I'll find styles made for your body.</p>
+              <button class="ai-banner-btn">Chat with Stylist →</button>
+            </div>
+            <div class="section-hd">Trending Now</div>
+            <div class="cards-grid">
+              <div class="card-item" onclick="goScreen('s3')">
+                <div class="card-img" style="background:linear-gradient(135deg,#fce8ec,#f0c0c8)">👗</div>
+                <div class="card-body">
+                  <div class="card-title">Wrap Dresses</div>
+                  <div class="card-sub">2,340 styles</div>
+                </div>
+              </div>
+              <div class="card-item" onclick="goScreen('s3')">
+                <div class="card-img" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">👔</div>
+                <div class="card-body">
+                  <div class="card-title">Fusion Kurtas</div>
+                  <div class="card-sub">1,890 styles</div>
+                </div>
+              </div>
+              <div class="card-item" onclick="goScreen('s3')">
+                <div class="card-img" style="background:linear-gradient(135deg,#e8eaf6,#c5cae9)">👖</div>
+                <div class="card-body">
+                  <div class="card-title">Wide Leg Pants</div>
+                  <div class="card-sub">987 styles</div>
+                </div>
+              </div>
+              <div class="card-item" onclick="goScreen('s3')">
+                <div class="card-img" style="background:linear-gradient(135deg,#fff8e1,#ffe082)">🧣</div>
+                <div class="card-body">
+                  <div class="card-title">Co-ords</div>
+                  <div class="card-sub">654 styles</div>
+                </div>
+              </div>
+            </div>
+            <div class="section-hd">For Your Body Type</div>
+            <div class="cards-grid" style="padding-bottom:16px">
+              <div class="card-item">
+                <div class="card-img" style="background:linear-gradient(135deg,#fce8ec,#f7c0c8)">🌹</div>
+                <div class="card-body">
+                  <div class="card-title">Empire Waist</div>
+                  <div class="card-sub">Curated picks</div>
+                </div>
+              </div>
+              <div class="card-item">
+                <div class="card-img" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7)">🦋</div>
+                <div class="card-body">
+                  <div class="card-title">A-Line Styles</div>
+                  <div class="card-sub">Curated picks</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <button class="bn-btn active" onclick="goScreen('s1')"><div class="bn-icon">🏠</div>Home</button>
+            <button class="bn-btn" onclick="goScreen('s2')"><div class="bn-icon">🤖</div>Stylist</button>
+            <button class="bn-btn" onclick="goScreen('s3')"><div class="bn-icon">👗</div>Browse</button>
+            <button class="bn-btn" onclick="goScreen('s4')"><div class="bn-icon">🛒</div>Cart</button>
+            <button class="bn-btn"><div class="bn-icon">👤</div>Profile</button>
+          </div>
+        </div>
+
+        <!-- S2: AI CHAT -->
+        <div class="screen" id="s2" style="background:#fafafa">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="top-nav" style="background:#fff">
+            <button class="top-nav-back" onclick="goScreen('s1')">←</button>
+            <div class="chat-ai-badge">
+              <div class="ai-avatar">✨</div>
+              <div>
+                <div class="ai-name">AI Stylist</div>
+                <div class="ai-status">Online now</div>
+              </div>
+            </div>
+            <button class="top-icon" onclick="resetChat()">↺</button>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="msg bot">Hi Puja! 🌸 I'm your personal stylist. I know your measurements and style preferences. What are we shopping for today?</div>
+          </div>
+          <div class="quick-chips" id="quickChips">
+            <div class="quick-chip" onclick="sendQuick('I need a wedding outfit')">Wedding outfit</div>
+            <div class="quick-chip" onclick="sendQuick('Something for work')">Work wear</div>
+            <div class="quick-chip" onclick="sendQuick('Casual weekend look')">Casual</div>
+            <div class="quick-chip" onclick="sendQuick('Show me your best kurtas')">Kurtas</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" placeholder="Ask your stylist anything..."
+              onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send" onclick="sendChat()">↑</button>
+          </div>
+        </div>
+
+        <!-- S3: BROWSE -->
+        <div class="screen" id="s3">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="top-nav">
+            <button class="top-nav-back" onclick="goScreen('s1')">←</button>
+            <div class="top-nav-title">Browse</div>
+            <div class="top-nav-icons">
+              <button class="top-icon">🔍</button>
+              <button class="top-icon">⚙️</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <div class="filter-chip active" onclick="setFilter(this)">All</div>
+            <div class="filter-chip" onclick="setFilter(this)">Dresses</div>
+            <div class="filter-chip" onclick="setFilter(this)">Kurtas</div>
+            <div class="filter-chip" onclick="setFilter(this)">Bottoms</div>
+            <div class="filter-chip" onclick="setFilter(this)">Tops</div>
+            <div class="filter-chip" onclick="setFilter(this)">Co-ords</div>
+          </div>
+          <div class="scroll-content">
+            <div class="prod-grid">
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#fce8ec,#f0c0c8)">
+                  👗
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">♡</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">W FOR WOMAN</div>
+                  <div class="prod-card-name">Floral Anarkali Kurta</div>
+                  <div class="prod-card-price">₹2,890</div>
+                  <div class="prod-card-size">Sizes XS–4XL</div>
+                </div>
+              </div>
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#f3e5f5,#ce93d8)">
+                  🥻
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">♡</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">BIBA</div>
+                  <div class="prod-card-name">Silk Fusion Lehenga</div>
+                  <div class="prod-card-price">₹4,500</div>
+                  <div class="prod-card-size">Sizes S–3XL</div>
+                </div>
+              </div>
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#e8f5e9,#a5d6a7)">
+                  👘
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">❤️</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">AND</div>
+                  <div class="prod-card-name">Wrap Maxi Dress</div>
+                  <div class="prod-card-price">₹3,200</div>
+                  <div class="prod-card-size">Sizes XS–5XL</div>
+                </div>
+              </div>
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#fff8e1,#ffe082)">
+                  🧣
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">♡</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">SANGRIA</div>
+                  <div class="prod-card-name">Embroidered Palazzo Set</div>
+                  <div class="prod-card-price">₹2,100</div>
+                  <div class="prod-card-size">Sizes S–4XL</div>
+                </div>
+              </div>
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#e8eaf6,#c5cae9)">
+                  💜
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">♡</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">GLOBAL DESI</div>
+                  <div class="prod-card-name">Bandhani A-Line Kurta</div>
+                  <div class="prod-card-price">₹1,899</div>
+                  <div class="prod-card-size">Sizes XS–4XL</div>
+                </div>
+              </div>
+              <div class="prod-card" onclick="goScreen('s_pd')">
+                <div class="prod-card-img" style="background:linear-gradient(135deg,#f1f8e9,#c5e1a5)">
+                  💚
+                  <div class="prod-card-fav" onclick="toggleFav(event,this)">♡</div>
+                </div>
+                <div class="prod-card-body">
+                  <div class="prod-card-brand">AURELIA</div>
+                  <div class="prod-card-name">Printed Straight Kurta</div>
+                  <div class="prod-card-price">₹1,699</div>
+                  <div class="prod-card-size">Sizes XS–5XL</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <button class="bn-btn" onclick="goScreen('s1')"><div class="bn-icon">🏠</div>Home</button>
+            <button class="bn-btn" onclick="goScreen('s2')"><div class="bn-icon">🤖</div>Stylist</button>
+            <button class="bn-btn active" onclick="goScreen('s3')"><div class="bn-icon">👗</div>Browse</button>
+            <button class="bn-btn" onclick="goScreen('s4')"><div class="bn-icon">🛒</div>Cart</button>
+            <button class="bn-btn"><div class="bn-icon">👤</div>Profile</button>
+          </div>
+        </div>
+
+        <!-- S_PD: PRODUCT DETAIL -->
+        <div class="screen" id="s_pd">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="top-nav">
+            <button class="top-nav-back" onclick="goScreen('s3')">←</button>
+            <div class="top-nav-title">Product</div>
+            <div class="top-nav-icons">
+              <button class="top-icon">↗</button>
+            </div>
+          </div>
+          <div class="pd-img" style="flex-shrink:0">
+            👗
+            <div class="pd-fav" onclick="this.textContent=this.textContent==='♡'?'❤️':'♡'">♡</div>
+          </div>
+          <div class="pd-body">
+            <div class="pd-brand">W FOR WOMAN</div>
+            <div class="pd-name">Floral Anarkali Kurta</div>
+            <div class="pd-price-row">
+              <div class="pd-price">₹2,890</div>
+              <div class="pd-original">₹3,999</div>
+              <div class="pd-badge">28% OFF</div>
+            </div>
+            <div class="pd-sizes">
+              <div class="pd-sizes-label">
+                Select Size
+                <span class="size-guide">Size Guide ↗</span>
+              </div>
+              <div class="sizes-row">
+                <button class="size-btn unavail">XS</button>
+                <button class="size-btn" onclick="selectSize(this)">S</button>
+                <button class="size-btn" onclick="selectSize(this)">M</button>
+                <button class="size-btn" onclick="selectSize(this)">L</button>
+                <button class="size-btn active" onclick="selectSize(this)">XL</button>
+                <button class="size-btn" onclick="selectSize(this)">2XL</button>
+                <button class="size-btn" onclick="selectSize(this)">3XL</button>
+              </div>
+            </div>
+            <div class="pd-ai-note">
+              <div class="pd-ai-note-icon">🤖</div>
+              <div class="pd-ai-note-text">
+                <strong>AI Stylist says:</strong> XL is your best fit here. The empire waist and flared hem will beautifully complement your figure. This fabric is breathable — great for outdoor weddings!
+              </div>
+            </div>
+          </div>
+          <button class="add-cart-btn" onclick="addToCart()">Add to Cart — ₹2,890</button>
+        </div>
+
+        <!-- S4: CART / CHECKOUT -->
+        <div class="screen" id="s4">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="top-nav">
+            <button class="top-nav-back" onclick="goScreen('s1')">←</button>
+            <div class="top-nav-title">Your Cart (2)</div>
+            <div class="top-nav-icons"></div>
+          </div>
+          <div class="scroll-content">
+            <div class="cart-item">
+              <div class="cart-item-img">👗</div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">Floral Anarkali Kurta</div>
+                <div class="cart-item-meta">W FOR WOMAN · Size XL</div>
+              </div>
+              <div class="cart-item-price">₹2,890</div>
+            </div>
+            <div class="cart-item">
+              <div class="cart-item-img">👘</div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">Wrap Maxi Dress</div>
+                <div class="cart-item-meta">AND · Size 2XL</div>
+              </div>
+              <div class="cart-item-price">₹3,200</div>
+            </div>
+            <div class="cart-summary">
+              <div class="summary-row"><span>Subtotal</span><span>₹6,090</span></div>
+              <div class="summary-row"><span>Delivery</span><span style="color:var(--green)">FREE</span></div>
+              <div class="summary-row"><span>Discount (FABFIRST)</span><span style="color:var(--green)">−₹500</span></div>
+              <div class="summary-row total"><span>Total</span><span>₹5,590</span></div>
+            </div>
+          </div>
+          <button class="checkout-btn" onclick="goScreen('s5')">Place Order — ₹5,590</button>
+        </div>
+
+        <!-- S5: CONFIRMATION -->
+        <div class="screen" id="s5" style="background:linear-gradient(150deg,#fdf0f3 0%,#fff 60%)">
+          <div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="confirm-content">
+            <div class="confirm-emoji">🎉</div>
+            <div class="confirm-title">You're <em>fabulous!</em></div>
+            <p class="confirm-sub">Order placed successfully! Get ready to look amazing — your order is on its way.</p>
+            <div class="confirm-order">
+              <div class="confirm-order-row"><span>Order #</span><span style="font-weight:700;color:var(--ink)">GYF-2024-7842</span></div>
+              <div class="confirm-order-row"><span>Floral Anarkali Kurta</span><span>₹2,890</span></div>
+              <div class="confirm-order-row"><span>Wrap Maxi Dress</span><span>₹3,200</span></div>
+              <div class="confirm-order-row"><span>Discount</span><span style="color:var(--green)">−₹500</span></div>
+              <div class="confirm-order-row"><span>Total Paid</span><span>₹5,590</span></div>
+            </div>
+            <p style="font-size:12px;color:var(--light);margin-bottom:20px">Expected delivery: 3–5 business days 📦</p>
+            <button class="confirm-home-btn" onclick="goScreen('s1')">← Back to Shopping</button>
+          </div>
+        </div>
+
+      </div><!-- phone-inner -->
+    </div><!-- phone-shell -->
+  </div><!-- phone-wrap -->
+
+</div><!-- wrapper -->
+
+<script>
+// ─── NAVIGATION ───
+let currentScreen = 's0';
+
+function goScreen(id) {
+  const prev = document.getElementById(currentScreen);
+  const next = document.getElementById(id);
+  if (!next || id === currentScreen) return;
+
+  prev.classList.remove('active');
+  prev.classList.add('slide-back');
+  setTimeout(() => prev.classList.remove('slide-back'), 300);
+
+  next.classList.add('active');
+  currentScreen = id;
+
+  // Update side nav
+  document.querySelectorAll('.screen-nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.screen === id);
+  });
+}
+
+function setTab(el) {
+  document.querySelectorAll('.tab-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleFav(e, el) {
+  e.stopPropagation();
+  el.textContent = el.textContent === '♡' ? '❤️' : '♡';
+}
+
+function selectSize(el) {
+  el.closest('.sizes-row').querySelectorAll('.size-btn').forEach(b => {
+    if (!b.classList.contains('unavail')) b.classList.remove('active');
+  });
+  el.classList.add('active');
+}
+
+function addToCart() {
+  goScreen('s4');
+}
+
+// ─── AI CHAT ───
+let chatHistory = [];
+let isTyping = false;
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+  input.value = '';
+  await addUserMsg(text);
+}
+
+async function sendQuick(text) {
+  if (isTyping) return;
+  await addUserMsg(text);
+}
+
+async function addUserMsg(text) {
+  const msgs = document.getElementById('chatMsgs');
+
+  // User bubble
+  const userDiv = document.createElement('div');
+  userDiv.className = 'msg user';
+  userDiv.textContent = text;
+  msgs.appendChild(userDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  chatHistory.push({ role: 'user', content: text });
+
+  // Hide quick chips after first message
+  document.getElementById('quickChips').style.display = 'none';
+
+  // Typing indicator
+  isTyping = true;
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'msg typing';
+  typingDiv.id = 'typingIndicator';
+  typingDiv.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+  msgs.appendChild(typingDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the AI Stylist for "Grab your Fab" — a fashion app for size-inclusive shopping, focused on plus-size and all-body fashion.
+
+The user's profile: Name: Puja, Body type: Apple/Plus, Measurements: Bust 44", Waist 38", Hip 48". Size: XL-2XL. Preferred style: Fusion/Ethnic. Location: Bangalore, India.
+
+Your role: Give warm, personalized fashion advice. Suggest specific styles suited to her body type. When suggesting products, recommend items like Anarkali kurtas, empire-waist dresses, A-line silhouettes, wrap dresses, palazzo sets. Use emoji tastefully. Keep responses concise (2-4 sentences max), conversational and warm. Always celebrate body positivity. When recommending products, mention 2-3 specific items with prices in INR.
+
+IMPORTANT: Keep responses SHORT and MOBILE-FRIENDLY. Never write long paragraphs.`,
+        messages: chatHistory
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || "I'd love to help you find something fabulous! What's the occasion? 🌸";
+    chatHistory.push({ role: 'assistant', content: reply });
+
+    // Remove typing, show reply
+    document.getElementById('typingIndicator')?.remove();
+
+    const botDiv = document.createElement('div');
+    botDiv.className = 'msg bot';
+    botDiv.textContent = reply;
+    msgs.appendChild(botDiv);
+
+    // Add product recommendations if they mentioned shopping
+    const lower = text.toLowerCase();
+    if (lower.includes('wedding') || lower.includes('outfit') || lower.includes('kurta') || lower.includes('show') || lower.includes('option')) {
+      setTimeout(() => {
+        const prodDiv = document.createElement('div');
+        prodDiv.className = 'product-cards-msg';
+        prodDiv.innerHTML = `
+          <div class="msg-hd">✨ Picked for you</div>
+          <div class="prod-rec" onclick="goScreen('s_pd')">
+            <div class="prod-rec-img" style="background:linear-gradient(135deg,#fce8ec,#f0c0c8)">👗</div>
+            <div>
+              <div class="prod-rec-name">Floral Anarkali Kurta</div>
+              <div class="prod-rec-meta">W for Woman · XL · ₹2,890</div>
+            </div>
+            <div class="prod-rec-arrow">→</div>
+          </div>
+          <div class="prod-rec" onclick="goScreen('s_pd')">
+            <div class="prod-rec-img" style="background:linear-gradient(135deg,#f3e5f5,#ce93d8)">🥻</div>
+            <div>
+              <div class="prod-rec-name">Silk Fusion Lehenga</div>
+              <div class="prod-rec-meta">BIBA · 2XL · ₹4,500</div>
+            </div>
+            <div class="prod-rec-arrow">→</div>
+          </div>`;
+        msgs.appendChild(prodDiv);
+        msgs.scrollTop = msgs.scrollHeight;
+      }, 400);
+    }
+
+  } catch(err) {
+    document.getElementById('typingIndicator')?.remove();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'msg bot';
+    errDiv.textContent = "I'm having trouble connecting right now 🌸 But I'd recommend our Floral Anarkali Kurta — it's perfect for your body type and any occasion!";
+    msgs.appendChild(errDiv);
+  }
+
+  isTyping = false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function resetChat() {
+  chatHistory = [];
+  const msgs = document.getElementById('chatMsgs');
+  msgs.innerHTML = '<div class="msg bot">Hi Puja! 🌸 I\'m your personal stylist. I know your measurements and style preferences. What are we shopping for today?</div>';
+  document.getElementById('quickChips').style.display = 'flex';
+}
+</script>
+</body>
+</html>
